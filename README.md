@@ -1,10 +1,10 @@
-# Raioshok Engineering Portfolio
+# My Engineering Portfolio
 
-A reviewer-first portfolio for full-stack SaaS roles. It presents one complete product and five focused backend services through interactive previews, short case studies, actual source excerpts, verification commands, and direct repository links.
+I built this portfolio for full-stack SaaS roles. It presents one complete product and five focused backend services through interactive previews, short case studies, source excerpts, verification commands, and direct links to my repositories.
 
 ![Portfolio hero with animated service topology](docs/portfolio-preview.png)
 
-## What Reviewers Can Inspect
+## What I Built
 
 - **Statusplane:** Next.js, PostgreSQL, Better Auth organizations, Stripe test billing, monitoring security, incident workflows, and Playwright.
 - **SaaS Control Plane:** tenants, plans, entitlements, usage metering, API keys, and audit events.
@@ -15,9 +15,9 @@ A reviewer-first portfolio for full-stack SaaS roles. It presents one complete p
 
 ## Interface
 
-The hero uses a direct Three.js renderer with responsive sizing, pointer parallax, animated traffic, a reduced-motion state, resource cleanup, and a static DOM fallback underneath the canvas. Each project preview is built from semantic HTML and CSS rather than a generic screenshot, so it remains crisp and responsive.
+I coded the hero with a direct Three.js renderer, responsive sizing, pointer parallax, animated traffic, a reduced-motion state, and resource cleanup. I built every project preview from semantic HTML and CSS so it remains crisp and responsive rather than relying on a generic screenshot.
 
-Project case studies answer four questions quickly:
+I keep each case study focused on four questions:
 
 1. What problem does this solve?
 2. How is it structured?
@@ -38,7 +38,7 @@ npm run build
 npm run test:e2e
 ```
 
-The Playwright suite checks desktop and mobile review paths and reads the WebGL drawing buffer to prevent a blank 3D hero from passing CI unnoticed.
+My Playwright suite checks desktop and mobile review paths and reads the WebGL drawing buffer so a blank 3D hero cannot pass CI unnoticed.
 
 ## Stack
 

@@ -6,8 +6,13 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Raioshok · Full-stack SaaS Engineer",
-  description: "Full-stack SaaS engineering portfolio with runnable products, architecture decisions, tests, Docker, and CI."
+  title: "Raioshok | Full-stack SaaS Engineer",
+  description: "I build full-stack SaaS products, business APIs, data workflows, and reliability tools with TypeScript, Python, Java, and Go.",
+  openGraph: {
+    title: "Raioshok | Full-stack SaaS Engineer",
+    description: "Products I have designed, coded, tested, and documented.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

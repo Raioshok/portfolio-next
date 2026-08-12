@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("portfolio exposes projects and case-study evidence", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Raioshok builds software/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /I build software that holds up/ })).toBeVisible();
   await expect(page.getByText("Statusplane").first()).toBeVisible();
   await page.getByRole("link", { name: /Case study/ }).first().click();
   await expect(page.getByRole("heading", { name: "Statusplane" })).toBeVisible();
