@@ -2,6 +2,8 @@
 
 I built this portfolio for full-stack SaaS roles. It presents one complete product and five focused backend services through interactive previews, short case studies, source excerpts, verification commands, and direct links to my repositories.
 
+**Live site:** [raioshok.github.io/portfolio-next](https://raioshok.github.io/portfolio-next/)
+
 ![Portfolio hero with animated service topology](docs/portfolio-preview.png)
 
 ## What I Built
@@ -36,6 +38,12 @@ npm run lint
 npm test
 npm run build
 npm run test:e2e
+```
+
+Create the static GitHub Pages export with:
+
+```bash
+npm run build:pages
 ```
 
 My Playwright suite checks desktop and mobile review paths and reads the WebGL drawing buffer so a blank 3D hero cannot pass CI unnoticed.

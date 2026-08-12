@@ -6,6 +6,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://raioshok.github.io/portfolio-next/"),
   title: "Raioshok | Full-stack SaaS Engineer",
   description: "I build full-stack SaaS products, business APIs, data workflows, and reliability tools with TypeScript, Python, Java, and Go.",
   openGraph: {
