@@ -1,161 +1,40 @@
-export type CodeExample = {
-  title: string;
-  file: string;
-  language: string;
-  lines: string[];
-};
-
+export type CodeExample = { title: string; file: string; language: string; lines: string[] };
 export type Project = {
-  slug: string;
-  name: string;
-  repo: string;
-  category: string;
-  summary: string;
-  stack: string[];
-  highlights: string[];
-  reviewNotes: string[];
-  commands: string[];
-  codeExample: CodeExample;
+  slug: string; name: string; repo: string; category: string; summary: string; stack: string[];
+  highlights: string[]; reviewNotes: string[]; commands: string[]; codeExample: CodeExample;
+  problem: string; architecture: string; tradeoff: string; sourceUrl: string; demoUrl?: string; accent: "green" | "blue" | "amber" | "red" | "cyan";
 };
 
 export const projects: Project[] = [
   {
-    slug: "saas-control-plane",
-    name: "SaaS Control Plane",
-    repo: "saas-control-plane",
-    category: "SaaS Platform",
-    summary:
-      "Control-plane API for tenant lifecycle, plans, subscriptions, seat limits, API keys, usage metering, and audit logs.",
-    stack: ["TypeScript", "Node.js", "Express", "Zod", "Vitest", "Docker"],
-    highlights: ["Tenant isolation", "Usage metering", "API key hashing"],
-    reviewNotes: ["Plan limits are enforced in service code", "Secrets are hashed and returned only once", "Audit events track tenant changes"],
-    commands: ["npm run lint", "npm test", "npm run build"],
-    codeExample: {
-      title: "Plan-aware seat enforcement",
-      file: "src/domain/control-plane.ts",
-      language: "ts",
-      lines: [
-        "const seats = this.database.members.filter((member) => member.tenantId === tenantId).length;",
-        "if (seats >= plans[tenant.plan].seatsIncluded) {",
-        "  throw new Error(\"seat limit reached for current plan\");",
-        "}",
-        "this.audit(tenantId, actor, \"member.invited\", { email: member.email, role: member.role });"
-      ]
-    }
+    slug:"statusplane",name:"Statusplane",repo:"statusplane",category:"Flagship full-stack SaaS",accent:"green",
+    summary:"Multi-tenant uptime monitoring, incident response, public status pages, team roles, and Stripe test billing.",
+    problem:"Engineering teams need one reliable place to detect service degradation, coordinate response, and communicate customer impact.",
+    architecture:"Next.js server components and route handlers sit over organization-scoped domain services, Drizzle/Postgres, Better Auth, and Stripe webhooks.",
+    tradeoff:"The public demo uses a deterministic sandbox and GitHub Actions scheduling. The architecture documents why a commercial deployment would replace that scheduler with durable regional workers.",
+    stack:["Next.js 16","React 19","TypeScript","PostgreSQL","Drizzle","Better Auth","Stripe","Playwright"],
+    highlights:["Tenant-scoped RBAC","Incident state machine","SSRF-resistant checks","Stripe test subscriptions"],
+    reviewNotes:["Every operational row owns an organization ID","Three failures open an incident; two successes resolve it","Stripe and scheduler operations have idempotency keys","Live Stripe keys are rejected"],
+    commands:["npm run lint","npm test","npm run build","npm run test:e2e"],sourceUrl:"https://github.com/Raioshok/statusplane",demoUrl:"http://localhost:3100/dashboard",
+    codeExample:{title:"Failure-aware incident transition",file:"lib/domain/incidents.ts",language:"typescript",lines:["const failures = succeeded ? 0 : monitor.consecutiveFailures + 1;","const successes = succeeded ? monitor.consecutiveSuccesses + 1 : 0;","","if (failures >= 3) status = \"outage\";","else if (failures > 0) status = \"degraded\";","else if (successes >= 2) status = \"operational\";"]}
   },
   {
-    slug: "opsdesk-ts",
-    name: "OpsDesk TS",
-    repo: "opsdesk-ts",
-    category: "Operations API",
-    summary:
-      "Support-operations API with accounts, tickets, SLA priority, comments, queue metrics, JSON persistence, tests, Docker, and CI.",
-    stack: ["TypeScript", "Node.js", "Express", "Zod", "Vitest", "Docker"],
-    highlights: ["Validated REST API", "SLA priority scoring", "File-backed seed data"],
-    reviewNotes: ["Domain rules are isolated from HTTP handlers", "Queue metrics are derived from ticket state", "Seed data makes local review fast"],
-    commands: ["npm run lint", "npm test", "npm run build"],
-    codeExample: {
-      title: "Priority score from severity, customer tier, and incident tags",
-      file: "src/domain/tickets.ts",
-      language: "ts",
-      lines: [
-        "const incidentBoost = input.tags.some((tag) => [\"outage\", \"payment\", \"security\"].includes(tag))",
-        "  ? 20",
-        "  : 0;",
-        "return Math.min(150, severityWeight[input.severity] + tierWeight[input.customerTier] + incidentBoost);"
-      ]
-    }
+    slug:"saas-control-plane",name:"SaaS Control Plane",repo:"saas-control-plane",category:"Platform API",accent:"cyan",summary:"Tenant lifecycle, plans, subscriptions, seat limits, API keys, usage metering, and audit events.",problem:"B2B products need consistent tenant and entitlement rules before feature teams can safely ship product workflows.",architecture:"Express transport delegates to a typed control-plane service with validated writes and replaceable persistence.",tradeoff:"JSON storage keeps local review friction low; Postgres transactions and a billing event stream are the documented production evolution.",stack:["TypeScript","Node.js","Express","Zod","Vitest","Docker"],highlights:["Tenant isolation","Usage metering","API key hashing"],reviewNotes:["Plan limits are enforced in service code","Secrets are hashed and returned once","Audit events track tenant changes"],commands:["npm run lint","npm test","npm run build"],sourceUrl:"https://github.com/Raioshok/saas-control-plane",codeExample:{title:"Plan-aware seat enforcement",file:"src/domain/control-plane.ts",language:"typescript",lines:["const seats = members.filter((member) => member.tenantId === tenantId).length;","if (seats >= plans[tenant.plan].seatsIncluded) {","  throw new Error(\"seat limit reached for current plan\");","}","audit(tenantId, actor, \"member.invited\", { email, role });"]}
   },
   {
-    slug: "risklens-python",
-    name: "RiskLens Python",
-    repo: "risklens-python",
-    category: "Analytics API",
-    summary:
-      "FastAPI customer-risk service with SQLite, explainable scoring, batch ingestion, CSV import, portfolio metrics, tests, Docker, and CI.",
-    stack: ["Python", "FastAPI", "SQLite", "Pydantic", "Pytest", "Ruff"],
-    highlights: ["Explainable risk scoring", "Batch ingestion", "CSV import CLI"],
-    reviewNotes: ["Scoring returns drivers, not just a number", "Repository tests cover persistence", "CSV import shows automation workflow"],
-    commands: ["ruff check .", "pytest"],
-    codeExample: {
-      title: "Explainable risk drivers",
-      file: "risklens/scoring.py",
-      language: "py",
-      lines: [
-        "if signal.failed_payments_90d:",
-        "    score += min(30, signal.failed_payments_90d * 12)",
-        "    drivers.append(\"payment instability\")",
-        "if usage_ratio < 0.5:",
-        "    score += 28",
-        "    drivers.append(\"low product engagement\")"
-      ]
-    }
+    slug:"opsdesk-ts",name:"OpsDesk",repo:"opsdesk-ts",category:"Support operations",accent:"amber",summary:"Support queue API with customer accounts, tickets, comments, SLA scoring, persistence, and metrics.",problem:"Support teams need a deterministic way to prioritize high-impact work across customer tiers and incident categories.",architecture:"Validated HTTP handlers call isolated ticket-domain rules; queue metrics derive from current ticket state.",tradeoff:"The score is intentionally explainable rather than machine learned, making prioritization auditable and easy to tune.",stack:["TypeScript","Express","Zod","Vitest","Docker","CI"],highlights:["Validated REST API","SLA priority scoring","Queue metrics"],reviewNotes:["Domain rules are isolated from handlers","Priority inputs remain visible","Seed data makes review fast"],commands:["npm run lint","npm test","npm run build"],sourceUrl:"https://github.com/Raioshok/opsdesk-ts",codeExample:{title:"Explainable priority score",file:"src/domain/tickets.ts",language:"typescript",lines:["const incidentBoost = tags.some((tag) =>","  [\"outage\", \"payment\", \"security\"].includes(tag)",") ? 20 : 0;","return Math.min(150, severityWeight[severity] + tierWeight[tier] + incidentBoost);"]}
   },
   {
-    slug: "inventory-java",
-    name: "Inventory Java",
-    repo: "inventory-java",
-    category: "Enterprise Backend",
-    summary:
-      "Spring Boot inventory REST service with H2 seed data, validation, stock workflows, actuator health, JUnit, Docker, and CI.",
-    stack: ["Java", "Spring Boot", "JDBC", "H2", "JUnit", "Gradle"],
-    highlights: ["REST inventory workflows", "Oversell prevention", "Spring MVC tests"],
-    reviewNotes: ["Controller/service/repository boundaries are explicit", "State transitions reject invalid inventory moves", "Integration tests exercise HTTP workflows"],
-    commands: ["gradle test --no-daemon"],
-    codeExample: {
-      title: "Oversell prevention",
-      file: "src/main/java/com/raio/inventory/InventoryService.java",
-      language: "java",
-      lines: [
-        "InventoryItem current = find(sku);",
-        "if (current.available() < quantity) {",
-        "    throw new IllegalStateException(\"not enough available stock\");",
-        "}",
-        "return repository.saveQuantity(sku, current.onHand(), current.reserved() + quantity);"
-      ]
-    }
+    slug:"risklens-python",name:"RiskLens",repo:"risklens-python",category:"Customer analytics",accent:"red",summary:"FastAPI service for explainable customer-risk scoring, batch ingestion, CSV import, and portfolio metrics.",problem:"Customer teams need to identify retention risk without receiving an opaque score they cannot act on.",architecture:"Pydantic contracts feed a scoring service and SQLite repository; batch and CLI paths reuse the same domain logic.",tradeoff:"Rule-based scoring favors explainability and deterministic tests; a learned model would require monitored features and evaluation data.",stack:["Python","FastAPI","SQLite","Pydantic","Pytest","Ruff"],highlights:["Explainable scoring","Batch ingestion","CSV automation"],reviewNotes:["Every score returns drivers","Repository tests cover persistence","CLI and API share rules"],commands:["ruff check .","pytest"],sourceUrl:"https://github.com/Raioshok/risklens-python",codeExample:{title:"Risk drivers, not just a score",file:"risklens/scoring.py",language:"python",lines:["if signal.failed_payments_90d:","    score += min(30, signal.failed_payments_90d * 12)","    drivers.append(\"payment instability\")","if usage_ratio < 0.5:","    score += 28","    drivers.append(\"low product engagement\")"]}
   },
   {
-    slug: "shipwatch-go",
-    name: "ShipWatch Go",
-    repo: "shipwatch-go",
-    category: "Reliability Tooling",
-    summary:
-      "Go monitoring service with config loading, concurrent checks, persisted history, incident reporting, tests, Docker, and CI.",
-    stack: ["Go", "HTTP", "Concurrency", "JSON", "Docker", "CI"],
-    highlights: ["Concurrent checks", "Incident API", "File-backed history"],
-    reviewNotes: ["Endpoint checks run concurrently", "Latest status is separated from history", "Incidents are derived from failed checks"],
-    commands: ["go test ./..."],
-    codeExample: {
-      title: "Concurrent endpoint checks",
-      file: "internal/server/server.go",
-      language: "go",
-      lines: [
-        "for _, endpoint := range api.endpoints {",
-        "    wg.Add(1)",
-        "    go func(endpoint monitor.Endpoint) {",
-        "        defer wg.Done()",
-        "        resultCh <- api.checker.Check(ctx, endpoint)",
-        "    }(endpoint)",
-        "}"
-      ]
-    }
+    slug:"inventory-java",name:"Inventory Service",repo:"inventory-java",category:"Enterprise backend",accent:"blue",summary:"Spring Boot inventory API with validation, reservation workflows, health checks, and HTTP integration tests.",problem:"Inventory reservations must prevent overselling while exposing predictable state transitions to downstream systems.",architecture:"Spring MVC controllers call a transaction-focused service and JDBC repository backed by an explicit schema.",tradeoff:"H2 supports a zero-setup review path; the SQL and boundaries are designed to move to production Postgres.",stack:["Java 21","Spring Boot","JDBC","H2","JUnit","Gradle"],highlights:["Reservation workflow","Oversell prevention","MockMvc tests"],reviewNotes:["Layer boundaries are explicit","Invalid state transitions fail","Tests exercise HTTP workflows"],commands:["gradle test --no-daemon"],sourceUrl:"https://github.com/Raioshok/inventory-java",codeExample:{title:"Oversell prevention",file:"InventoryService.java",language:"java",lines:["InventoryItem current = find(sku);","if (current.available() < quantity) {","    throw new IllegalStateException(\"not enough available stock\");","}","return repository.saveQuantity(sku, current.onHand(), current.reserved() + quantity);"]}
+  },
+  {
+    slug:"shipwatch-go",name:"ShipWatch",repo:"shipwatch-go",category:"Reliability tooling",accent:"green",summary:"Concurrent endpoint monitor with configuration loading, history persistence, and incident reporting.",problem:"Small teams need a simple health-check service whose concurrency and failure behavior remain easy to inspect.",architecture:"A Go HTTP server fans checks out through goroutines, gathers typed results, and persists a bounded history.",tradeoff:"File-backed history makes the binary portable; durable production monitoring would use a time-series store and distributed scheduler.",stack:["Go","HTTP","Concurrency","JSON","Docker","CI"],highlights:["Concurrent checks","Incident API","Portable config"],reviewNotes:["Checks run concurrently","Latest state is separated from history","Incidents derive from failures"],commands:["go test ./..."],sourceUrl:"https://github.com/Raioshok/shipwatch-go",codeExample:{title:"Bounded concurrent fan-out",file:"internal/server/server.go",language:"go",lines:["for _, endpoint := range api.endpoints {","    wg.Add(1)","    go func(endpoint monitor.Endpoint) {","        defer wg.Done()","        resultCh <- api.checker.Check(ctx, endpoint)","    }(endpoint)","}"]}
   }
 ];
 
-export const stackGroups = [
-  { name: "SaaS", items: ["Tenants", "Plans", "Subscriptions", "Usage metering", "Audit logs", "API keys"] },
-  { name: "Frontend", items: ["Next.js", "React", "TypeScript", "Responsive CSS"] },
-  { name: "Backend", items: ["Node.js", "FastAPI", "Spring Boot", "Go HTTP"] },
-  { name: "Data", items: ["SQLite", "H2", "JSON persistence", "CSV ingestion"] },
-  { name: "Quality", items: ["Vitest", "Pytest", "JUnit", "Go test", "GitHub Actions"] },
-  { name: "Delivery", items: ["Docker", "Gradle", "npm", "API docs"] }
-];
-
-export function getProject(slug: string): Project | undefined {
-  return projects.find((project) => project.slug === slug);
-}
-
-export function totalStackItems(): number {
-  return new Set(projects.flatMap((project) => project.stack)).size;
-}
+export const stackGroups=[{name:"Product",items:["Multi-tenancy","RBAC","Subscriptions","Usage limits","Audit logs"]},{name:"Frontend",items:["Next.js","React","TypeScript","Three.js","Accessible CSS"]},{name:"Backend",items:["Node.js","FastAPI","Spring Boot","Go HTTP"]},{name:"Data",items:["PostgreSQL","Drizzle","SQLite","H2"]},{name:"Quality",items:["Vitest","Playwright","Pytest","JUnit","Go test"]},{name:"Delivery",items:["Docker","GitHub Actions","Migrations","API docs"]}];
+export function getProject(slug:string){return projects.find((project)=>project.slug===slug)}
+export function totalStackItems(){return new Set(projects.flatMap((project)=>project.stack)).size}

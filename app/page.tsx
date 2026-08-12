@@ -1,91 +1,17 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Activity, Boxes, Code2, Database, GitBranch, KeyRound, ShieldCheck } from "lucide-react";
-import { projects, stackGroups, totalStackItems } from "../lib/projects";
+import { ArrowDown, ArrowUpRight, CheckCircle2, Github, Mail, MoveRight } from "lucide-react";
+import { TopologyScene } from "@/components/topology-scene";
+import { ProjectPreview } from "@/components/project-preview";
+import { projects, stackGroups } from "@/lib/projects";
 
-const icons = [KeyRound, Code2, Database, Boxes, Activity];
-
-export default function Home() {
-  return (
-    <main>
-      <section className="hero">
-        <Image src="/systems-dashboard.png" alt="" fill priority className="heroImage" />
-        <div className="heroOverlay" />
-        <div className="heroContent">
-          <p className="eyebrow">SaaS and backend portfolio</p>
-          <h1>Raio builds APIs, control planes, and operational tools.</h1>
-          <p className="lede">
-            A focused set of runnable projects covering tenant management, subscriptions, usage metering,
-            support workflows, analytics, inventory services, reliability checks, tests, Docker, and CI.
-          </p>
-          <div className="heroStats" aria-label="Portfolio summary">
-            <span>{projects.length} app repos</span>
-            <span>{totalStackItems()} stack signals</span>
-            <span>SaaS foundations included</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="sectionHeader">
-          <div>
-            <p className="eyebrow">Project set</p>
-            <h2>Apps with reviewable backend decisions</h2>
-          </div>
-          <GitBranch aria-hidden="true" />
-        </div>
-        <div className="projectGrid">
-          {projects.map((project, index) => {
-            const Icon = icons[index] ?? Code2;
-            return (
-              <Link key={project.slug} href={`/projects/${project.slug}`} className="projectCard">
-                <div className="cardTop">
-                  <Icon aria-hidden="true" />
-                  <span>{project.category}</span>
-                </div>
-                <h3>{project.name}</h3>
-                <p>{project.summary}</p>
-                <div className="chips">
-                  {project.stack.slice(0, 4).map((item) => (
-                    <span key={item}>{item}</span>
-                  ))}
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="section split">
-        <div>
-          <p className="eyebrow">Stack matrix</p>
-          <h2>What the repos are meant to prove</h2>
-          <p className="bodyText">
-            The projects are small enough to review, but they include the decisions that matter in paid
-            software: ownership boundaries, validation, persistence, quotas, auditability, and repeatable checks.
-          </p>
-        </div>
-        <div className="stackList">
-          {stackGroups.map((group) => (
-            <div key={group.name} className="stackRow">
-              <strong>{group.name}</strong>
-              <span>{group.items.join(" / ")}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="section proof">
-        <ShieldCheck aria-hidden="true" />
-        <div>
-          <p className="eyebrow">Quality baseline</p>
-          <h2>Review starts from code, not claims</h2>
-          <p className="bodyText">
-            Each project page includes what to inspect, the stack involved, verification commands, and a short
-            code excerpt that shows the core decision in the implementation.
-          </p>
-        </div>
-      </section>
-    </main>
-  );
-}
+export default function Home(){return <main>
+  <nav className="siteNav"><Link href="/" className="wordmark">Raioshok<span>.</span></Link><div><a href="#work">Work</a><a href="#approach">Approach</a><a href="mailto:raioshok@gmail.com">Contact</a><a className="navIcon" href="https://github.com/Raioshok" title="GitHub"><Github/></a></div></nav>
+  <section className="hero"><TopologyScene/><div className="heroShade"/><div className="heroContent"><p className="eyebrow">Full-stack SaaS engineer</p><h1>Raioshok builds software for teams operating real systems.</h1><p className="lede">Multi-tenant products, business-critical APIs, data workflows, and reliability tools. The work below is runnable, tested, and documented around the decisions that can fail in production.</p><div className="heroActions"><a href="#work" className="primaryAction">Review the work <ArrowDown/></a><a href="https://github.com/Raioshok" className="quietAction"><Github/>GitHub profile</a></div></div><div className="heroSignal"><span>TypeScript · Python · Java · Go</span><span>São Paulo, Brazil · Open to full-stack SaaS roles</span></div></section>
+  <section className="introBand"><p>One flagship product demonstrates the complete SaaS path. Five focused services make individual backend decisions easy to inspect.</p><div><span>Tenant isolation</span><span>Subscription state</span><span>Incident response</span><span>Automated verification</span></div></section>
+  <section className="workSection" id="work"><div className="sectionTitle"><div><p className="eyebrow">Selected work</p><h2>Products first. Evidence close behind.</h2></div><span>06 repositories</span></div>
+    <div className="projectList">{projects.map((project,index)=><article className={`projectFeature ${index===0?"flagship":""}`} key={project.slug}><div className="projectVisual"><ProjectPreview slug={project.slug}/></div><div className="projectCopy"><div className="projectIndex"><span>0{index+1}</span><em>{project.category}</em></div><h3>{project.name}</h3><p>{project.summary}</p><ul>{project.highlights.map((item)=><li key={item}><CheckCircle2/>{item}</li>)}</ul><div className="projectStack">{project.stack.slice(0,5).map((item)=><span key={item}>{item}</span>)}</div><div className="projectLinks"><Link href={`/projects/${project.slug}`}>Case study <MoveRight/></Link>{project.demoUrl&&<a href={project.demoUrl}>Live sandbox <ArrowUpRight/></a>}<a href={project.sourceUrl}>Source <Github/></a></div></div></article>)}</div>
+  </section>
+  <section className="approachBand" id="approach"><div><p className="eyebrow">Engineering approach</p><h2>The portfolio is designed for code review, not keyword counting.</h2></div><div className="principles"><article><span>01</span><h3>Model the business rule</h3><p>Entitlements, risk, reservations, and incident transitions live outside transport handlers.</p></article><article><span>02</span><h3>Make failure explicit</h3><p>Validation, authorization, retries, timeouts, and limitations are part of the design.</p></article><article><span>03</span><h3>Leave a review path</h3><p>Every repository includes setup, tests, architecture notes, and a small core code example.</p></article></div></section>
+  <section className="stackBand"><p className="eyebrow">Working stack</p><div className="stackMatrix">{stackGroups.map((group)=><div key={group.name}><strong>{group.name}</strong><span>{group.items.join(" · ")}</span></div>)}</div></section>
+  <footer><div><h2>Need someone who can own the product and the system behind it?</h2><a href="mailto:raioshok@gmail.com">raioshok@gmail.com <Mail/></a></div><span>Raioshok · 2026</span></footer>
+  </main>}

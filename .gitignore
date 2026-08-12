@@ -4,4 +4,6 @@ out/
 .env
 *.log
 coverage/
+playwright-report/
+test-results/
 *.tsbuildinfo
