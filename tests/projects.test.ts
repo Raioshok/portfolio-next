@@ -9,6 +9,7 @@ describe("portfolio project data", () => {
 
   it("finds project details by slug", () => {
     expect(getProject("inventory-java")?.stack).toContain("Spring Boot");
+    expect(getProject("saas-control-plane")?.highlights).toContain("Usage metering");
   });
 
   it("summarizes broad stack coverage", () => {
